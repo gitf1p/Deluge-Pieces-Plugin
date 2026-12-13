@@ -12,19 +12,14 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # Deluge only loads an egg built for the same Python minor version it runs on
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
-
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
 
+      # Ubuntu 26.10 ships Python 3.14, and the egg must match it
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.14"
 
       - name: Install setuptools
         run: python -m pip install --upgrade setuptools
@@ -37,7 +32,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Pieces-py${{ matrix.python-version }}
+          name: Pieces-py3.14
           path: dist/*.egg
           if-no-files-found: error
 
@@ -51,8 +46,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
+          name: Pieces-py3.14
           path: dist
-          merge-multiple: true
 
       - name: Create GitHub release
         env:
